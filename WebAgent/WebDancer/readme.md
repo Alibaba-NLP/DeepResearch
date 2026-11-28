@@ -21,10 +21,13 @@
 
 ## 🚀 Quick Start
 
+Run the following commands from the WebDancer directory.
+
 ### Step 0: Set Up the Environment
 
 ```bash
 conda create -n webdancer python=3.12
+conda activate webdancer
 pip install -r requirements.txt
 ```
 
@@ -33,8 +36,7 @@ pip install -r requirements.txt
 Download the WebDancer model from [🤗 HuggingFace](https://huggingface.co/Alibaba-NLP/WebDancer-32B) and deploy it using the provided scripts with [sglang](https://github.com/sgl-project/sglang).
 
 ```bash
-cd scripts
-bash deploy_model.sh WebDancer_PATH
+bash scripts/deploy_model.sh WebDancer_PATH
 ```
 
 > **Note:** Replace `WebDancer_PATH` with the actual path to the downloaded model.
@@ -47,11 +49,11 @@ Edit the following keys in [`scripts/run_demo.sh`](scripts/run_demo.sh):
 - `JINA_API_KEY`, you can get it from [jina](https://jina.ai/api-dashboard/).
 - `DASHSCOPE_API_KEY`, you can get it from [dashscope](https://dashscope.aliyun.com/).
 
-Then, launch the demo with Gradio to interact with the WebDancer model:
+In a second terminal, enter the same WebDancer directory and activate the environment before starting the Gradio demo:
 
 ```bash
-cd scripts
-bash run_demo.sh
+conda activate webdancer
+bash scripts/run_demo.sh
 ```
 
 ## 🎥 Demos
