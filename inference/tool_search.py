@@ -71,8 +71,10 @@ class Search(BaseTool):
                     return f"Google search Timeout, return None, Please try again later."
                 continue
     
-        data = res.read()
-        results = json.loads(data.decode("utf-8"))
+        try:
+            results = json.loads(res.read().decode("utf-8"))
+        except (http.client.HTTPException, OSError, UnicodeDecodeError, json.JSONDecodeError):
+            return f"Could not read the search response for '{query}'. Please try again."
 
         try:
             if "organic" not in results:
