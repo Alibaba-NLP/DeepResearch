@@ -492,22 +492,20 @@ def main():
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=100) as executor:  
         for round_name, items in round_items.items():
-            futures = {executor.submit(call_llm_judge, item): item for item in items} 
-            round_results[round_name] = [] 
+            # Questions can repeat, so associate each judgement with its input row.
+            futures = {executor.submit(call_llm_judge, item): i for i, item in enumerate(items)}
+            round_results[round_name] = [None] * len(items)
 
             for future in tqdm(concurrent.futures.as_completed(futures), total=len(futures), desc=f"Evaluating {round_name}"):
-                round_results[round_name].append(future.result())
-    
+                round_results[round_name][futures[future]] = future.result()
+
     for round_name in ["round1", "round2", "round3"]:
         input_file = {"round1": round1_file, "round2": round2_file, "round3": round3_file}[round_name]
         scored_file = input_file.replace(".jsonl", "_scored.jsonl")
         original_items = round_items[round_name]
         
-        sorted_results = sorted(round_results[round_name], 
-                              key=lambda x: original_items.index(next(item for item in original_items if item["question"] == x["question"])))
-        
         with open(scored_file, 'w', encoding='utf-8') as f:
-            for orig_item, scored_result in zip(original_items, sorted_results):
+            for orig_item, scored_result in zip(original_items, round_results[round_name]):
                 scored_item = {
                     "is_correct": is_correct_judgement(scored_result["judgement"]),
                     "judgement": scored_result["judgement"]
