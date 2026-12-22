@@ -280,7 +280,7 @@ class LLMGenerationManager:
         """
             Wrapper for generation that handles multi-GPU padding requirements.
             if num_gpus <= 1, return self.actor_rollout_wg.generate_sequences(active_batch)
-            if active_batch size is not divisible by num_gpus, pad with first sequence
+            if active_batch size is not divisible by num_gpus, pad with dummy prompts
             then remove padding from output
         """
         num_gpus = self.config.num_gpus
@@ -304,10 +304,11 @@ class LLMGenerationManager:
             return_tensors='pt',
             add_special_tokens=False,  # Prevents adding special tokens
         )['input_ids']
-        padded_ids = padded_ids[0]
-
-        pad_input_ids = torch.full_like(active_batch.batch['input_ids'][0], 151643, dtype=torch.int64)
-        pad_input_ids[:len(padded_ids)] = padded_ids
+        # Keep the dummy prompt suffix and left-pad to the active batch width.
+        pad_input_ids = torch.full_like(active_batch.batch['input_ids'][0], self.tokenizer.pad_token_id)
+        start = max(0, padded_ids.size(1) - pad_input_ids.size(0))
+        padded_ids = padded_ids[0, start:]
+        pad_input_ids[pad_input_ids.size(0) - padded_ids.size(0):] = padded_ids
         pad_attention_mask = self.tensor_fn.create_attention_mask(pad_input_ids)
         pad_input_ids = pad_input_ids.unsqueeze(0)
         pad_attention_mask = pad_attention_mask.unsqueeze(0)
