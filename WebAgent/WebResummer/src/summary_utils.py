@@ -36,6 +36,9 @@ def call_resum_server(query, max_retries=10):
                     content = content.split("<summary>")[1].split("</summary>")[0]
                 except:
                     content = content 
+                # A truthy wrapper would replace the conversation with no evidence.
+                if not content.strip():
+                    return ""
                 return "<summary>" + content + "</summary>"
             else: 
                 return ""
