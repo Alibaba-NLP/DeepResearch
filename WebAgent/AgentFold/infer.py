@@ -239,17 +239,16 @@ def call_llm_with_tool(item, args):
                     final_answer = True
                     break
                 
-                # parse tool call
-                tool_call, tool_response = execute_tool(action)
-                # print_colored(tool_response, 32)
-                tool_count += 1
-
-                # prepare for next turn
-                # process compression of previous steps
+                # Parse compression before dispatch so a malformed retry cannot repeat a tool call.
+                next_steps = step_list
                 if turn > 0:
                     compress_str = extract_tags(action, "compress")
                     compression_info = json.loads(compress_str)
-                    step_list = update_and_sort_steps(step_list, compression_info, latest_step_id=turn-1)
+                    next_steps = update_and_sort_steps(step_list, compression_info, latest_step_id=turn-1)
+
+                tool_call, tool_response = execute_tool(action)
+                tool_count += 1
+                step_list = next_steps
 
                 # process the current info
                 motivation = extract_tags(action, 'motivation')
