@@ -24,12 +24,12 @@ JINA_API_KEYS = os.getenv("JINA_API_KEYS", "")
 def truncate_to_tokens(text: str, max_tokens: int = 95000) -> str:
     encoding = tiktoken.get_encoding("cl100k_base")
     
-    tokens = encoding.encode(text)
+    tokens = encoding.encode_ordinary(text)
     if len(tokens) <= max_tokens:
         return text
     
     truncated_tokens = tokens[:max_tokens]
-    return encoding.decode(truncated_tokens)
+    return encoding.decode(truncated_tokens, errors="ignore")
 
 OSS_JSON_FORMAT = """# Response Formats
 ## visit_content
